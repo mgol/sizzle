@@ -4,7 +4,7 @@ module.exports = function( grunt ) {
 	var gzip = require( "gzip-js" ),
 		isBrowserStack = process.env.BROWSER_STACK_USERNAME && process.env.BROWSER_STACK_ACCESS_KEY,
 		browsers = {
-			phantom: [ "PhantomJS" ],
+			local: [ "PhantomJS", "ChromeHeadless", "FirefoxHeadless" ],
 			desktop: [],
 			desktop2: [],
 			android: [],
@@ -32,23 +32,24 @@ module.exports = function( grunt ) {
 		// See https://github.com/jquery/sizzle/wiki/Sizzle-Documentation#browsers
 
 		browsers.desktop = [
-			"bs_chrome-124", // shares V8 with Node.js v22.21.1 LTS
-			"bs_chrome-136", // shares V8 with Node.js v24.12.0 LTS
-			"bs_chrome-142", "bs_chrome-143",
+			"bs_chrome-124", // shares V8 with Node.js v22.24.0 LTS
+			"bs_chrome-136", // shares V8 with Node.js v24.24.0 LTS
+			"bs_chrome-146", // shares V8 with Node.js v26.15.0 LTS
+			"bs_chrome-157", "bs_chrome-158",
 
 			// Firefox ESR + last 2 Firefox
-			"bs_firefox-115", "bs_firefox-128", "bs_firefox-140",
-			"bs_firefox-145", "bs_firefox-146",
+			"bs_firefox-115", "bs_firefox-128", "bs_firefox-140", "bs_firefox-153",
+			"bs_firefox-160", "bs_firefox-161",
 
 			// last Edge Legacy + last 2 Edge
-			"bs_edge-18", "bs_edge-142", "bs_edge-143",
+			"bs_edge-18", "bs_edge-157", "bs_edge-158",
 
 			"bs_ie-9", "bs_ie-10", "bs_ie-11",
 
-			"bs_opera-123", "bs_opera-124",
+			"bs_opera-140", "bs_opera-141",
 
 			"bs_safari-15", "bs_safari-16", "bs_safari-17",
-			"bs_safari-18", "bs_safari-26"
+			"bs_safari-18", "bs_safari-26", "bs_safari-27"
 		];
 
 		browsers.desktop2 = [
@@ -76,8 +77,9 @@ module.exports = function( grunt ) {
 			// No longer available on BrowserStack
 			// "bs_ios-9.3", "bs_ios-10",
 
-			"bs_ios-11", "bs_ios-12", "bs_ios-13", "bs_ios-14", "bs_ios-15",
-			"bs_ios-16", "bs_ios-17", "bs_ios-18", "bs_ios-26"
+			// iOS 13 is no longer available on BrowserStack
+			"bs_ios-11", "bs_ios-12", /* "bs_ios-13", */ "bs_ios-14", "bs_ios-15",
+			"bs_ios-16", "bs_ios-17", "bs_ios-18", "bs_ios-26", "bs_ios-27"
 		];
 		browsers.android = [
 			"bs_android-4.0", "bs_android-4.1", "bs_android-4.2",
@@ -215,10 +217,11 @@ module.exports = function( grunt ) {
 			watch: {
 				background: true,
 				singleRun: false,
-				browsers: browsers.phantom
+				browsers: browsers.local
 			},
-			phantom: {
-				browsers: browsers.phantom
+			local: {
+				browsers: browsers.local,
+				hostname: "localhost"
 			},
 			desktop: {
 				browsers: browsers.desktop
@@ -259,7 +262,7 @@ module.exports = function( grunt ) {
 				browsers: browsers.old.ios
 			},
 			all: {
-				browsers: browsers.phantom.concat(
+				browsers: browsers.local.concat(
 					browsers.desktop,
 
 					browsers.old.firefox,

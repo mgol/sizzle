@@ -64,19 +64,26 @@ module.exports = {
 		os: "OS X",
 		os_version: "Sonoma"
 	},
-	"bs_firefox-145": {
+	"bs_firefox-153": {
 		base: "BrowserStack",
 		browser: "firefox",
-		browser_version: "145.0",
-		os: "OS X",
-		os_version: "Sequoia"
-	},
-	"bs_firefox-146": {
-		base: "BrowserStack",
-		browser: "firefox",
-		browser_version: "146.0",
+		browser_version: "153.0",
 		os: "OS X",
 		os_version: "Tahoe"
+	},
+	"bs_firefox-160": {
+		base: "BrowserStack",
+		browser: "firefox",
+		browser_version: "160.0",
+		os: "OS X",
+		os_version: "Tahoe"
+	},
+	"bs_firefox-161": {
+		base: "BrowserStack",
+		browser: "firefox",
+		browser_version: "161.0",
+		os: "OS X",
+		os_version: "Golden Gate"
 	},
 
 	"bs_chrome-16": {
@@ -135,19 +142,26 @@ module.exports = {
 		os: "OS X",
 		os_version: "Sequoia"
 	},
-	"bs_chrome-142": {
+	"bs_chrome-146": {
 		base: "BrowserStack",
 		browser: "chrome",
-		browser_version: "142.0",
-		os: "OS X",
-		os_version: "Sequoia"
-	},
-	"bs_chrome-143": {
-		base: "BrowserStack",
-		browser: "chrome",
-		browser_version: "143.0",
+		browser_version: "146.0",
 		os: "OS X",
 		os_version: "Tahoe"
+	},
+	"bs_chrome-157": {
+		base: "BrowserStack",
+		browser: "chrome",
+		browser_version: "157.0",
+		os: "OS X",
+		os_version: "Tahoe"
+	},
+	"bs_chrome-158": {
+		base: "BrowserStack",
+		browser: "chrome",
+		browser_version: "158.0",
+		os: "OS X",
+		os_version: "Golden Gate"
 	},
 
 	"bs_edge-15": {
@@ -178,17 +192,17 @@ module.exports = {
 		os: "Windows",
 		os_version: "10"
 	},
-	"bs_edge-142": {
+	"bs_edge-157": {
 		base: "BrowserStack",
 		browser: "edge",
-		browser_version: "142",
+		browser_version: "157",
 		os: "Windows",
 		os_version: "10"
 	},
-	"bs_edge-143": {
+	"bs_edge-158": {
 		base: "BrowserStack",
 		browser: "edge",
-		browser_version: "143",
+		browser_version: "158",
 		os: "Windows",
 		os_version: "11"
 	},
@@ -250,19 +264,19 @@ module.exports = {
 		os: "Windows",
 		os_version: "7"
 	},
-	"bs_opera-123": {
+	"bs_opera-140": {
 		base: "BrowserStack",
 		browser: "opera",
-		browser_version: "123.0",
-		os: "OS X",
-		os_version: "Sequoia"
-	},
-	"bs_opera-124": {
-		base: "BrowserStack",
-		browser: "opera",
-		browser_version: "124.0",
+		browser_version: "140.0",
 		os: "OS X",
 		os_version: "Tahoe"
+	},
+	"bs_opera-141": {
+		base: "BrowserStack",
+		browser: "opera",
+		browser_version: "141.0",
+		os: "OS X",
+		os_version: "Golden Gate"
 	},
 
 	"bs_safari-4.0": {
@@ -377,6 +391,13 @@ module.exports = {
 		os: "OS X",
 		os_version: "Tahoe"
 	},
+	"bs_safari-27": {
+		base: "BrowserStack",
+		browser: "safari",
+		browser_version: "27",
+		os: "OS X",
+		os_version: "Golden Gate"
+	},
 
 	"bs_ios-5.1": {
 		base: "BrowserStack",
@@ -473,6 +494,13 @@ module.exports = {
 		device: "iPhone 17",
 		os: "ios",
 		os_version: "26",
+		real_mobile: true
+	},
+	"bs_ios-27": {
+		base: "BrowserStack",
+		device: "iPhone 18 Pro",
+		os: "ios",
+		os_version: "27",
 		real_mobile: true
 	},
 

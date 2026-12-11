@@ -12,3 +12,7 @@ bower_components
 # Ignore everything in dist folder except for eslint config
 /dist/*
 !/dist/.eslintrc.json
+
+# Ignore BrowserStack testing files
+local.log
+browserstack.err

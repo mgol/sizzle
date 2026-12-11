@@ -1,0 +1,180 @@
+name: CI
+
+on: [push, pull_request]
+
+env:
+  NODE_VERSION: '16.x'
+
+jobs:
+  # Keep the browser groups and their order in sync with tasks/karma-tests.js.
+  # Chain them so BrowserStack groups don't overlap and failed jobs can be retried.
+  local:
+    name: 'karma:local'
+    runs-on: ubuntu-22.04
+    steps:
+      - &checkout
+        name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - &setup-node
+        name: Use Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: '**/package-lock.json'
+
+      - &install
+        name: Install dependencies
+        run: npm ci
+
+      - name: Build and lint
+        run: |
+          ./node_modules/.bin/grunt
+          ./node_modules/.bin/grunt lint
+
+      - name: Run local browser tests
+        run: |
+          export PATH="${HOME}/firefox:$PATH"
+          ./node_modules/.bin/grunt karma:local
+
+  browserstack-config:
+    runs-on: ubuntu-22.04
+    environment: browserstack
+    outputs:
+      enabled: ${{ steps.credentials.outputs.enabled }}
+    steps:
+      - name: Check BrowserStack credentials
+        id: credentials
+        # Karma expects BROWSER_STACK_*; the GitHub secrets match jQuery Core.
+        env: &browserstack-env
+          BROWSER_STACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+          BROWSER_STACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+        shell: bash
+        run: |
+          missing_secrets=()
+          if [ -z "$BROWSER_STACK_USERNAME" ]; then
+            missing_secrets+=(BROWSERSTACK_USERNAME)
+          fi
+          if [ -z "$BROWSER_STACK_ACCESS_KEY" ]; then
+            missing_secrets+=(BROWSERSTACK_ACCESS_KEY)
+          fi
+
+          if [ "${#missing_secrets[@]}" -eq 0 ]; then
+            echo "BrowserStack secrets are available. BrowserStack tests will run."
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Skipping BrowserStack tests. Missing secrets: ${missing_secrets[*]}"
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  desktop:
+    name: 'karma:desktop'
+    needs: browserstack-config
+    if: ${{ needs.browserstack-config.outputs.enabled == 'true' }}
+    runs-on: ubuntu-22.04
+    environment: browserstack
+    env:
+      KARMA_TASK: karma:desktop
+    steps: &browserstack-steps
+      - *checkout
+      - *setup-node
+      - *install
+
+      - name: Compile Sizzle
+        run: ./node_modules/.bin/grunt compile
+
+      - name: Run BrowserStack tests
+        env: *browserstack-env
+        run: ./node_modules/.bin/grunt "$KARMA_TASK"
+
+  desktop2:
+    name: 'karma:desktop2'
+    needs: desktop
+    runs-on: ubuntu-22.04
+    environment: browserstack
+    env:
+      KARMA_TASK: karma:desktop2
+    steps: *browserstack-steps
+
+  oldIe:
+    name: 'karma:oldIe'
+    needs: desktop2
+    runs-on: ubuntu-22.04
+    environment: browserstack
+    env:
+      KARMA_TASK: karma:oldIe
+    steps: *browserstack-steps
+
+  oldFirefox:
+    name: 'karma:oldFirefox'
+    needs: oldIe
+    runs-on: ubuntu-22.04
+    environment: browserstack
+    env:
+      KARMA_TASK: karma:oldFirefox
+    steps: *browserstack-steps
+
+  oldChrome:
+    name: 'karma:oldChrome'
+    needs: oldFirefox
+    runs-on: ubuntu-22.04
+    environment: browserstack
+    env:
+      KARMA_TASK: karma:oldChrome
+    steps: *browserstack-steps
+
+  oldSafari:
+    name: 'karma:oldSafari'
+    needs: oldChrome
+    runs-on: ubuntu-22.04
+    environment: browserstack
+    env:
+      KARMA_TASK: karma:oldSafari
+    steps: *browserstack-steps
+
+  oldOpera:
+    name: 'karma:oldOpera'
+    needs: oldSafari
+    runs-on: ubuntu-22.04
+    environment: browserstack
+    env:
+      KARMA_TASK: karma:oldOpera
+    steps: *browserstack-steps
+
+  ios:
+    name: 'karma:ios'
+    needs: oldOpera
+    runs-on: ubuntu-22.04
+    environment: browserstack
+    env:
+      KARMA_TASK: karma:ios
+    steps: *browserstack-steps
+
+  # Keep this job after the last BrowserStack group in the needs chain.
+  browserstack-complete:
+    needs: ios
+    runs-on: ubuntu-22.04
+    steps:
+      - run: echo "All BrowserStack groups passed"
+
+  # Keep the existing build check as the result of the entire test suite.
+  build:
+    needs: [local, browserstack-config, browserstack-complete]
+    if: ${{ always() }}
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Check test results
+        env:
+          LOCAL_RESULT: ${{ needs.local.result }}
+          BROWSERSTACK_CONFIG_RESULT: ${{ needs.browserstack-config.result }}
+          BROWSERSTACK_ENABLED: ${{ needs.browserstack-config.outputs.enabled }}
+          BROWSERSTACK_RESULT: ${{ needs.browserstack-complete.result }}
+        run: |
+          test "$LOCAL_RESULT" = success
+          test "$BROWSERSTACK_CONFIG_RESULT" = success
+          if [ "$BROWSERSTACK_ENABLED" = true ]; then
+            test "$BROWSERSTACK_RESULT" = success
+          else
+            test "$BROWSERSTACK_ENABLED" = false
+          fi

@@ -11,8 +11,9 @@ module.exports = function( grunt ) {
 		async function( isBrowserStack ) {
 			const done = this.async();
 
+			// Keep the browser groups and their order in sync with .github/workflows/ci.yml.
 			const tasks = isBrowserStack ? [
-				"karma:phantom", "karma:desktop", "karma:desktop2",
+				"karma:local", "karma:desktop", "karma:desktop2",
 
 				"karma:oldIe", "karma:oldFirefox", "karma:oldChrome",
 				"karma:oldSafari", "karma:oldOpera",
@@ -24,7 +25,7 @@ module.exports = function( grunt ) {
 
 				// See #314 :-(
 				// "karma:android", "karma:oldAndroid"
-			] : [ "karma:phantom" ];
+			] : [ "karma:local" ];
 
 			for ( let task of tasks ) {
 				const command = `grunt ${ task }`;

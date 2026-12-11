@@ -44,7 +44,7 @@ Testing
 ----------------------------
 
 - Run `npm install`, it's also preferable (but not necessarily) to globally install `grunt-cli` package – `npm install -g grunt-cli`
-- Open `test/index.html` in the browser. Or run `npm test`/`grunt test` on the command line, if environment variables `BROWSER_STACK_USERNAME` and `BROWSER_STACK_ACCESS_KEY` are set up, it will attempt to use [Browserstack](https://www.browserstack.com/) service (you will need to install java on your machine so browserstack could connect to your local server), otherwise [PhantomJS](http://phantomjs.org/) will be used.
+- Open `test/index.html` in the browser, or run `npm test` on the command line. The command-line tests run PhantomJS, ChromeHeadless and FirefoxHeadless, so install Firefox and Chrome first. Set `FIREFOX_BIN` or `CHROME_BIN` if Karma cannot find either executable. If `BROWSER_STACK_USERNAME` and `BROWSER_STACK_ACCESS_KEY` are set, the tests also run on [BrowserStack](https://www.browserstack.com/).
 - The actual unit tests are in the `test/unit` directory.
 
 Developing with [grunt](http://gruntjs.com)

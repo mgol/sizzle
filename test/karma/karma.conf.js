@@ -13,6 +13,9 @@ module.exports = function( config ) {
 		browserStack: {
 			project: "sizzle",
 			build: "local run" + ( dateString ? ", " + dateString : "" ),
+
+			// Keep concurrent runs isolated; the launcher no longer generates an ID.
+			tunnelIdentifier: "sizzle-" + require( "crypto" ).randomBytes( 8 ).toString( "hex" ),
 			timeout: 600, // 10 min
 			// BrowserStack has a limit of 120 requests per minute. The default
 			// "request per second" strategy doesn't scale to so many browsers.
@@ -96,14 +99,5 @@ module.exports = function( config ) {
 	// Deal with the GitHub Actions environment
 	if ( isCi ) {
 		config.browserStack.build = "Sizzle GitHub #" + process.env.GITHUB_RUN_NUMBER;
-
-		// You can't get access to secure environment variables from pull requests
-		// so we don't have browserstack from them, but GitHub Actions have headless
-		// Firefox so use that.
-		// The `GITHUB_BASE_REF` env variable is only available on PRs, see:
-		// https://docs.github.com/en/actions/learn-github-actions/environment-variables#default-environment-variables
-		if ( !isBrowserStack && process.env.GITHUB_BASE_REF ) {
-			config.browsers.push( "FirefoxHeadless" );
-		}
 	}
 };
